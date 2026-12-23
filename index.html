@@ -200,6 +200,7 @@ input::placeholder,textarea::placeholder{color:#636a75}
 #send{width:100%;min-height:56px;font-size:calc(18px*var(--fs));border-radius:14px;background:var(--go);border-color:var(--go);color:#fff;font-weight:900}
 .err{color:#ff8a8d;font-size:calc(13px*var(--fs));min-height:1em;margin-top:6px}
 #msgBox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:calc(14px*var(--fs));margin-top:12px;line-height:1.6}
+.row[hidden]{display:none}
 .acts{display:grid;gap:8px;margin-top:12px}
 .acts a,.acts button{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-weight:900;text-decoration:none;font-size:calc(16px*var(--fs))}
 #smsBtn{background:var(--go);color:#fff;border:1px solid var(--go)}
@@ -252,6 +253,7 @@ a.off{opacity:.35;pointer-events:none}
  <div class="panel">
   <h2>예약 요청 보내기 <button id="closeSend">닫기</button></h2>
   <p class="note" id="sendNote" style="margin-top:8px"></p>
+  <div class="row" id="telRow" hidden><label for="tel2">세차 업체 전화번호</label><input type="tel" id="tel2" placeholder="010-0000-0000" autocomplete="off"></div>
   <div id="msgBox"></div>
   <div class="acts">
     <a id="smsBtn" href="#">문자로 보내기</a>
@@ -566,14 +568,21 @@ $('send').onclick=()=>{
   say(`${dspeakDate(b.date)} ${SLOT[b.slot]} 예약 요청을 만들었어요. 업체에 보내 주세요.`);
 };
 const dspeakDate=s=>{const d=pd(s),diff=Math.round((d-today0())/864e5);return diff===0?'오늘':diff===1?'내일':diff===2?'모레':`${d.getMonth()+1}월 ${d.getDate()}일`};
+let sendB=null;
 function openSend(b){
+  sendB=b;$('telRow').hidden=!!$('tel').value.replace(/[^\d+]/g,'');$('tel2').value='';
+  fillSend(b);
+  $('sendSheet').classList.add('open');
+}
+// 업체 번호가 비어 있으면 이 화면에서 바로 넣고 설정에도 저장해요
+$('tel2').addEventListener('input',()=>{const v=$('tel2').value.trim(),ok=v.replace(/\D/g,'').length>=8;$('tel').value=ok?v:'';store.set('tel',ok?v:'');if(sendB)fillSend(sendB)});
+function fillSend(b){
   const txt=bookText(b),tel=($('tel').value||'').replace(/[^\d+]/g,''),shop=$('shop').value||'세차 업체';
   $('msgBox').textContent=txt;
   $('smsBtn').href=tel?`sms:${tel}?&body=${encodeURIComponent(txt)}`:'#';
   $('telBtn').href=tel?`tel:${tel}`:'#';
   $('smsBtn').classList.toggle('off',!tel);$('telBtn').classList.toggle('off',!tel);
-  $('sendNote').textContent=tel?`${shop}(${$('tel').value})에 아래 내용을 보내면 예약 요청이 끝나요. 업체가 확인 연락을 드릴 거예요.`:'설정에서 세차 업체 전화번호를 넣으면 문자로 바로 보낼 수 있어요. 지금은 내용을 복사해서 카카오톡으로 보내 주세요.';
-  $('sendSheet').classList.add('open');
+  $('sendNote').textContent=tel?`${shop}(${$('tel').value})에 아래 내용을 보내면 예약 요청이 끝나요. 업체가 확인 연락을 드릴 거예요.`:'아래에 세차 업체 전화번호를 넣으면 문자로 보낼 수 있어요. 카카오톡으로 보내려면 내용을 복사해 주세요.';
 }
 $('copyBtn').onclick=async()=>{const t=$('msgBox').textContent;
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 카카오톡에 붙여 넣으세요')}
