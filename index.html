@@ -186,6 +186,17 @@ input::placeholder,textarea::placeholder{color:#636a75}
 .sum .tot{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
 .sum .tot b{font-size:calc(22px*var(--fs));color:var(--acc)}
 .sum .tot small{color:var(--dim);font-size:calc(12px*var(--fs))}
+.agree{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:6px 12px 10px;background:var(--bg)}
+.chk{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer;font-size:calc(15px*var(--fs));line-height:1.45}
+.chk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--go)}
+.chk.all{border-bottom:1px solid var(--line);font-size:calc(16px*var(--fs))}
+.chk b{color:var(--acc)}
+.agree details{margin:-2px 0 4px 34px;font-size:calc(13px*var(--fs));color:var(--dim)}
+.agree summary{cursor:pointer;min-height:32px;display:flex;align-items:center;text-decoration:underline}
+.agree dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:4px 0 6px;line-height:1.5}
+.plink{display:inline-flex;align-items:center;min-height:40px;color:var(--water);font-size:calc(14px*var(--fs))}
+.agree dt{font-weight:700;color:var(--ink);font-size:calc(14px*var(--fs))}
+.agree dd{margin:0;color:var(--ink);font-size:calc(14px*var(--fs))}
 #send{width:100%;min-height:56px;font-size:calc(18px*var(--fs));border-radius:14px;background:var(--go);border-color:var(--go);color:#fff;font-weight:900}
 .err{color:#ff8a8d;font-size:calc(13px*var(--fs));min-height:1em;margin-top:6px}
 #msgBox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:calc(14px*var(--fs));margin-top:12px;line-height:1.6}
@@ -214,6 +225,19 @@ a.off{opacity:.35;pointer-events:none}
   <div class="row"><label for="fSpot">차 세워 둔 자리</label><input type="text" id="fSpot" placeholder="예: 지하 2층 B-14 기둥 옆" autocomplete="off"></div>
   <div class="row"><label for="fPhone">내 연락처</label><input type="tel" id="fPhone" placeholder="010-0000-0000" autocomplete="tel"></div>
   <div class="row"><label for="fMemo">요청 사항</label><textarea id="fMemo" maxlength="300" placeholder="예: 운전석 쪽 새똥 자국이 있어요. 키는 경비실에 맡겨 둘게요."></textarea></div>
+  <div class="agree" role="group" aria-label="개인정보 동의">
+    <label class="chk all"><input type="checkbox" id="agAll"><span>아래 내용에 모두 동의해요</span></label>
+    <label class="chk"><input type="checkbox" id="agReq"><span><b>[필수]</b> 예약 정보를 세차 업체에 전달하는 데 동의해요</span></label>
+    <details><summary>자세히 보기</summary><dl id="agInfo"></dl></details>
+    <label class="chk"><input type="checkbox" id="agAd"><span><b style="color:var(--dim)">[선택]</b> 할인·이벤트 문자를 받을게요</span></label>
+    <details><summary>자세히 보기</summary><dl>
+      <dt>받는 정보</dt><dd>휴대폰 번호</dd>
+      <dt>쓰는 곳</dt><dd>세차 업체의 할인·이벤트 안내 문자</dd>
+      <dt>보관 기간</dt><dd>동의를 철회할 때까지</dd>
+      <dt>거부할 권리</dt><dd>동의하지 않아도 예약에는 아무 영향이 없어요</dd>
+    </dl></details>
+    <a class="plink" href="privacy.html">개인정보 처리방침 전문 보기</a>
+  </div>
   <div class="sum">
     <div class="tot"><span>예상 금액</span><span><b id="total">0원</b></span></div>
     <small id="priceNote" style="display:block;color:var(--dim);font-size:calc(12px*var(--fs));margin:-4px 0 8px">예시 요금이에요. 실제 금액은 업체와 확인해 주세요.</small>
@@ -259,7 +283,7 @@ a.off{opacity:.35;pointer-events:none}
   <div class="row"><label for="rate">말 빠르기</label>
     <select id="rate"><option value="0.9">천천히</option><option value="1">보통</option><option value="1.15">빠르게</option></select></div>
   <div class="two"><button id="test">목소리 들어보기</button><button id="clear">예약 기록 지우기</button></div>
-  <p class="note">업체 전화번호를 넣으면 예약 요청을 문자로 바로 보낼 수 있어요. 예약 내용과 설정은 이 휴대폰에만 저장돼요. 세차 날씨는 앞으로 며칠간 비 올 확률을 보고 세차하기 좋은 날을 골라 드려요.</p>
+  <p class="note">업체 전화번호를 넣으면 예약 요청을 문자로 바로 보낼 수 있어요. 예약 내용과 설정은 이 휴대폰에만 저장돼요. 세차 날씨는 앞으로 며칠간 비 올 확률을 보고 세차하기 좋은 날을 골라 드려요. <a class="plink" href="privacy.html">개인정보 처리방침</a></p>
  </div>
 </div>
 <div class="sheet" id="askSheet" role="dialog" aria-label="확인">
@@ -500,6 +524,9 @@ function openBook(){
   buildForm();
   for(const k of ['plate','addr','spot','phone'])$('f'+k[0].toUpperCase()+k.slice(1)).value=form[k]||'';
   $('fMemo').value='';
+  for(const id of ['agAll','agReq','agAd'])$(id).checked=false;
+  const shopNm=$('shop').value.trim();
+  $('agInfo').innerHTML=[['받는 곳',shopNm?shopNm+' (출장 세차 업체)':'설정에 등록된 출장 세차 업체'],['쓰는 곳','출장 세차 예약 확인, 방문, 연락'],['넘기는 정보','연락처, 세차 주소와 주차 자리, 차량 번호, 날짜·시간대·서비스, 요청 사항'],['보관 기간','마지막 예약 후 1년, 그 뒤 바로 파기'],['거부할 권리','동의하지 않을 수 있어요. 다만 이 경우 예약 요청을 보낼 수 없어요']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   const t=ymd(new Date());$('fDate').min=t;
   const rec=wx&&best?wx.days[best.i].date:t;
   $('fDate').value=rec;
@@ -508,6 +535,8 @@ function openBook(){
   $('bookSheet').classList.add('open');$('bookSheet').querySelector('.panel').scrollTop=0;
 }
 $('book').onclick=()=>{vroom();openBook()};
+$('agAll').onchange=()=>{$('agReq').checked=$('agAd').checked=$('agAll').checked;$('err').textContent=''};
+for(const id of ['agReq','agAd'])$(id).onchange=()=>{$('agAll').checked=$('agReq').checked&&$('agAd').checked;$('err').textContent=''};
 $('closeBook').onclick=()=>$('bookSheet').classList.remove('open');
 function bookText(b){
   const s=SVC.find(x=>x[0]===b.svc),z=SIZE.find(x=>x[0]===b.size);
@@ -520,6 +549,7 @@ function bookText(b){
     `연락처: ${b.phone}`,
     b.memo?`요청 사항: ${b.memo}`:'',
     `예상 금액: ${won(b.price)}`,
+    b.agree?`홍보 문자 수신: ${b.agree.ad?'동의':'동의 안 함'}`:'',
     '확인 부탁드립니다. 감사합니다.'].filter(Boolean).join('\n');
 }
 $('send').onclick=()=>{
@@ -527,8 +557,9 @@ $('send').onclick=()=>{
   if(!c.svc)e.push('세차 종류');if(!c.size)e.push('차 크기');if(!c.date)e.push('날짜');if(c.slot===null)e.push('시간대');if(!c.addr)e.push('주소');if(!/\d{2,}.*\d{3,}/.test(c.phone))e.push('연락처');
   if(c.date&&c.date<ymd(new Date()))e.push('오늘 이후 날짜');
   if(e.length){$('err').textContent=e.join(', ')+'을(를) 확인해 주세요.';return}
+  if(!$('agReq').checked){$('err').textContent='[필수] 예약 정보 전달에 동의해야 예약 요청을 보낼 수 있어요.';$('agReq').focus();return}
   form={svc:c.svc,size:c.size,plate:c.plate,addr:c.addr,spot:c.spot,phone:c.phone};store.put('form',form);
-  const b={id:Date.now().toString(36),...c,status:'req',made:ymd(new Date())};
+  const b={id:Date.now().toString(36),...c,status:'req',made:ymd(new Date()),agree:{req:true,ad:$('agAd').checked,at:new Date().toISOString()}};
   bks.push(b);saveB();renderList();renderWake();
   $('bookSheet').classList.remove('open');vroom();
   openSend(b);
